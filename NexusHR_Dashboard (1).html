@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NexusHR – AI-Enabled Enterprise HR Platform</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #F5F5F3; color: #1a1a1a; }
+  .app { display: flex; flex-direction: column; min-height: 100vh; }
+  .header { height: 56px; background: #fff; border-bottom: 1px solid #e5e5e5; display: flex; align-items: center; padding: 0 20px; gap: 12px; position: sticky; top: 0; z-index: 100; }
+  .body { display: flex; flex: 1; }
+  .sidebar { width: 220px; background: #fff; border-right: 1px solid #e5e5e5; padding: 16px 0; position: fixed; top: 56px; bottom: 0; overflow-y: auto; }
+  .main { flex: 1; margin-left: 220px; padding: 28px; overflow-y: auto; min-height: calc(100vh - 56px); }
+  .logo { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 16px; color: #111; }
+  .logo-icon { width: 30px; height: 30px; background: #178CF2; border-radius: 7px; display: flex; align-items: center; justify-content: center; }
+  .logo-icon svg { width: 17px; height: 17px; fill: white; }
+  .badge-pill { font-size: 11px; padding: 3px 10px; border-radius: 20px; font-weight: 500; background: #E6F1FB; color: #0C447C; }
+  .header-sep { flex: 1; }
+  .avatar { width: 32px; height: 32px; border-radius: 50%; background: #B5D4F4; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: #0C447C; cursor: pointer; }
+  .header-btn { padding: 6px 12px; border-radius: 8px; font-size: 13px; cursor: pointer; border: 1px solid #e5e5e5; background: #fff; color: #444; font-family: inherit; }
+  .header-btn:hover { background: #f5f5f5; }
+  .nav-section { padding: 0 8px; margin-bottom: 4px; }
+  .nav-label { font-size: 10px; font-weight: 600; color: #999; text-transform: uppercase; letter-spacing: 0.8px; padding: 10px 12px 4px; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 8px; cursor: pointer; font-size: 13.5px; color: #555; transition: background 0.12s; user-select: none; }
+  .nav-item:hover { background: #f3f3f0; color: #111; }
+  .nav-item.active { background: #E6F1FB; color: #0C447C; font-weight: 600; }
+  .nav-item .ni { font-size: 15px; width: 20px; text-align: center; }
+  .nav-badge { margin-left: auto; font-size: 10px; background: #178CF2; color: white; padding: 1px 7px; border-radius: 10px; font-weight: 600; }
+  .page { display: none; }
+  .page.active { display: block; }
+  .page-title { font-size: 20px; font-weight: 700; color: #111; margin-bottom: 4px; }
+  .page-sub { font-size: 13px; color: #777; margin-bottom: 24px; }
+  .metrics-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+  .metric-card { background: #fff; border: 1px solid #e8e8e8; border-radius: 12px; padding: 18px; }
+  .metric-label { font-size: 12px; color: #777; margin-bottom: 8px; font-weight: 500; }
+  .metric-val { font-size: 26px; font-weight: 700; color: #111; }
+  .metric-change { font-size: 12px; margin-top: 5px; }
+  .up { color: #3B6D11; } .dn { color: #A32D2D; } .neutral { color: #777; }
+  .card { background: #fff; border: 1px solid #e8e8e8; border-radius: 12px; padding: 20px; margin-bottom: 18px; }
+  .card-title { font-size: 14px; font-weight: 600; color: #111; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
+  .card-title-sm { font-size: 12px; color: #999; font-weight: 400; }
+  .row2 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; padding: 9px 12px; color: #777; font-weight: 600; font-size: 11.5px; border-bottom: 1px solid #eee; background: #fafafa; }
+  td { padding: 10px 12px; color: #222; border-bottom: 1px solid #f0f0f0; vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #fafafa; }
+  .btn { padding: 7px 16px; border-radius: 8px; font-size: 13px; cursor: pointer; border: 1px solid #ddd; background: #fff; color: #333; font-family: inherit; transition: all 0.12s; }
+  .btn:hover { background: #f5f5f5; }
+  .btn-primary { background: #178CF2; border-color: #178CF2; color: white; font-weight: 600; }
+  .btn-primary:hover { background: #1278d4; }
+  .btn-sm { padding: 4px 10px; font-size: 12px; }
+  .btn-approve { background: #EAF3DE; color: #3B6D11; border-color: #97C459; font-weight: 600; }
+  .btn-approve:hover { background: #d4ebc0; }
+  .btn-reject { background: #FCEBEB; color: #A32D2D; border-color: #F09595; font-weight: 600; }
+  .btn-reject:hover { background: #f5d0d0; }
+  .status { font-size: 11px; padding: 3px 10px; border-radius: 20px; font-weight: 500; display: inline-block; }
+  .st-active { background: #EAF3DE; color: #3B6D11; }
+  .st-leave { background: #FAEEDA; color: #854F0B; }
+  .st-offboard { background: #FCEBEB; color: #A32D2D; }
+  .st-info { background: #E6F1FB; color: #0C447C; }
+  .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 11px; }
+  .bar-label { font-size: 12px; color: #666; width: 80px; flex-shrink: 0; text-align: right; }
+  .bar-track { flex: 1; height: 7px; background: #f0f0f0; border-radius: 4px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 4px; }
+  .bar-val { font-size: 12px; color: #333; width: 36px; flex-shrink: 0; font-weight: 500; }
+  .tl-item { display: flex; gap: 14px; padding: 10px 0; position: relative; }
+  .tl-dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 4px; flex-shrink: 0; }
+  .tl-line { position: absolute; left: 4.5px; top: 20px; bottom: -10px; width: 1px; background: #eee; }
+  .tl-item:last-child .tl-line { display: none; }
+  .tl-title { font-size: 13px; font-weight: 600; color: #111; }
+  .tl-desc { font-size: 12px; color: #777; margin-top: 2px; }
+  .tl-date { font-size: 11px; color: #aaa; margin-top: 2px; }
+  .ai-insight { padding: 12px 16px; border-radius: 8px; margin-bottom: 12px; border-left: 3px solid; }
+  .ai-critical { background: #FCEBEB; border-color: #A32D2D; }
+  .ai-warning { background: #FAEEDA; border-color: #854F0B; }
+  .ai-ok { background: #EAF3DE; border-color: #3B6D11; }
+  .ai-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+  .ai-critical .ai-label { color: #A32D2D; }
+  .ai-warning .ai-label { color: #854F0B; }
+  .ai-ok .ai-label { color: #3B6D11; }
+  .ai-text { font-size: 13px; color: #333; line-height: 1.5; }
+  .notif-item { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid #f0f0f0; }
+  .notif-item:last-child { border-bottom: none; }
+  .notif-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+  .notif-text { font-size: 13px; color: #222; line-height: 1.5; }
+  .notif-time { font-size: 11px; color: #aaa; margin-top: 3px; }
+  .payroll-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
+  .pay-item { background: #fafafa; border-radius: 8px; padding: 14px; border: 1px solid #eee; }
+  .pay-item-label { font-size: 12px; color: #777; margin-bottom: 5px; }
+  .pay-item-val { font-size: 18px; font-weight: 700; color: #111; }
+  .att-cell { aspect-ratio: 1; border-radius: 4px; }
+  .att-present { background: #C0DD97; }
+  .att-absent { background: #F09595; }
+  .att-leave { background: #FAC775; }
+  .att-weekend { background: #f0f0f0; }
+  .star { color: #EF9F27; font-size: 15px; }
+  .star-empty { color: #ddd; font-size: 15px; }
+  .chip { padding: 5px 14px; border-radius: 20px; font-size: 12.5px; cursor: pointer; border: 1px solid #ddd; background: #fff; color: #666; transition: all 0.12s; }
+  .chip.active { background: #E6F1FB; color: #0C447C; border-color: #B5D4F4; font-weight: 600; }
+  .chip:hover { background: #f5f5f5; }
+  .section-actions { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; align-items: center; }
+  .emp-av { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; }
+  .kpi-grid { display: flex; gap: 32px; flex-wrap: wrap; }
+  .kpi-item { text-align: center; }
+  .kpi-num { font-size: 28px; font-weight: 700; }
+  .kpi-lbl { font-size: 12px; color: #777; margin-top: 4px; }
+  .settings-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #f0f0f0; }
+  .settings-row:last-child { border-bottom: none; }
+  label.lbl { font-size: 12px; color: #555; margin-bottom: 6px; display: block; font-weight: 600; }
+  input[type=text], input[type=date], input[type=email], select, textarea {
+    width: 100%; padding: 9px 12px; border: 1px solid #ddd; border-radius: 8px;
+    font-size: 13px; font-family: inherit; color: #222; background: #fff; outline: none;
+  }
+  input:focus, select:focus, textarea:focus { border-color: #178CF2; box-shadow: 0 0 0 3px rgba(23,140,242,0.1); }
+  textarea { resize: vertical; min-height: 80px; }
+  .form-group { margin-bottom: 14px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .quick-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  /* ══ MODAL ══ */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 999; align-items: center; justify-content: center; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: #fff; border-radius: 16px; padding: 28px; width: 520px; max-width: 95vw; max-height: 90vh; overflow-y: auto; box-shadow: 0 24px 64px rgba(0,0,0,0.2); animation: modalIn 0.18s ease; }
+  @keyframes modalIn { from { transform: translateY(20px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; }
+  .modal-title { font-size: 17px; font-weight: 700; color: #111; }
+  .modal-close { background: none; border: none; font-size: 24px; cursor: pointer; color: #bbb; line-height: 1; padding: 0; }
+  .modal-close:hover { color: #333; }
+  .modal-footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 22px; padding-top: 16px; border-top: 1px solid #eee; }
+
+  /* ══ TOAST ══ */
+  .toast { position: fixed; bottom: 28px; right: 28px; padding: 12px 20px; border-radius: 10px; font-size: 13px; font-weight: 500; z-index: 9999; opacity: 0; transform: translateY(10px); transition: all 0.25s ease; pointer-events: none; color: white; }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast.success { background: #3B6D11; }
+  .toast.error   { background: #A32D2D; }
+  .toast.warning { background: #854F0B; }
+  .toast.info    { background: #178CF2; }
+</style>
+</head>
+<body>
+
+<!-- ══════════ MODAL: Add Employee ══════════ -->
+<div class="modal-overlay" id="modal-add-emp">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">👤 Add New Employee</div>
+      <button class="modal-close" onclick="closeModal('modal-add-emp')">×</button>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="lbl">First Name *</label><input type="text" id="emp-firstname" placeholder="e.g. Priya"></div>
+      <div class="form-group"><label class="lbl">Last Name *</label><input type="text" id="emp-lastname" placeholder="e.g. Menon"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="lbl">Email *</label><input type="email" id="emp-email" placeholder="priya@company.com"></div>
+      <div class="form-group"><label class="lbl">Phone</label><input type="text" id="emp-phone" placeholder="+91 98765 43210"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="lbl">Department *</label>
+        <select id="emp-dept">
+          <option value="">Select department</option>
+          <option>Engineering</option><option>Sales</option><option>Finance</option>
+          <option>HR & Admin</option><option>Operations</option><option>Marketing</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="lbl">Role / Designation *</label><input type="text" id="emp-role" placeholder="e.g. Software Engineer"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="lbl">Join Date *</label><input type="date" id="emp-joindate"></div>
+      <div class="form-group">
+        <label class="lbl">Employment Type</label>
+        <select id="emp-type"><option>Full-Time</option><option>Part-Time</option><option>Contract</option><option>Intern</option></select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="lbl">Basic Salary (₹)</label><input type="text" id="emp-salary" placeholder="e.g. 80000"></div>
+      <div class="form-group">
+        <label class="lbl">Status</label>
+        <select id="emp-status"><option>Active</option><option>On Leave</option><option>Offboarding</option></select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('modal-add-emp')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitAddEmployee()">Add Employee</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ MODAL: Apply for Leave ══════════ -->
+<div class="modal-overlay" id="modal-apply-leave">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">🌴 Apply for Leave</div>
+      <button class="modal-close" onclick="closeModal('modal-apply-leave')">×</button>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="lbl">Employee Name *</label><input type="text" id="leave-empname" placeholder="Your full name"></div>
+      <div class="form-group">
+        <label class="lbl">Department</label>
+        <select id="leave-dept">
+          <option value="">Select</option>
+          <option>Engineering</option><option>Sales</option><option>Finance</option>
+          <option>HR & Admin</option><option>Operations</option><option>Marketing</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="lbl">Leave Type *</label>
+        <select id="leave-type">
+          <option value="">Select type</option>
+          <option>Annual Leave (EL)</option><option>Sick Leave (SL)</option>
+          <option>Casual Leave (CL)</option><option>Comp Off</option>
+          <option>Maternity / Paternity</option><option>Emergency Leave</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="lbl">No. of Days (auto)</label><input type="text" id="leave-days" placeholder="Auto-calculated" readonly style="background:#fafafa;color:#888;"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="lbl">From Date *</label><input type="date" id="leave-from" oninput="calcDays()"></div>
+      <div class="form-group"><label class="lbl">To Date *</label><input type="date" id="leave-to" oninput="calcDays()"></div>
+    </div>
+    <div class="form-group"><label class="lbl">Reason *</label><textarea id="leave-reason" placeholder="Briefly describe the reason for your leave..."></textarea></div>
+    <div class="form-group"><label class="lbl">Contact During Leave</label><input type="text" id="leave-contact" placeholder="Phone / email while on leave (optional)"></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('modal-apply-leave')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitLeaveRequest()">Submit Request</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ MODAL: Confirm ══════════ -->
+<div class="modal-overlay" id="modal-confirm">
+  <div class="modal" style="width:400px;">
+    <div class="modal-header">
+      <div class="modal-title" id="confirm-title">Confirm Action</div>
+      <button class="modal-close" onclick="closeModal('modal-confirm')">×</button>
+    </div>
+    <p id="confirm-msg" style="font-size:14px;color:#444;line-height:1.7;"></p>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('modal-confirm')">Cancel</button>
+      <button class="btn" id="confirm-ok-btn" onclick="confirmAction()">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ TOAST ══════════ -->
+<div class="toast" id="toast"></div>
+
+<!-- ══════════════════════════ APP ══════════════════════════ -->
+<div class="app">
+  <div class="header">
+    <div class="logo">
+      <div class="logo-icon"><svg viewBox="0 0 16 16"><circle cx="5" cy="6" r="3"/><circle cx="11" cy="6" r="3"/><path d="M1 14c0-3 2-4 4-4h6c2 0 4 1 4 4"/></svg></div>
+      NexusHR
+    </div>
+    <span class="badge-pill">v2.0 Industry Edition</span>
+    <div class="header-sep"></div>
+    <button class="header-btn" onclick="switchPage('notifications')">🔔 Alerts <span id="notif-badge" style="background:#178CF2;color:white;border-radius:10px;padding:1px 7px;font-size:10px;margin-left:2px;font-weight:700;">4</span></button>
+    <div class="avatar">AM</div>
+  </div>
+
+  <div class="body">
+    <div class="sidebar">
+      <div class="nav-section">
+        <div class="nav-label">Overview</div>
+        <div class="nav-item active" id="nav-dashboard" onclick="switchPage('dashboard')"><span class="ni">⊞</span> Dashboard</div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">Workforce</div>
+        <div class="nav-item" id="nav-employees" onclick="switchPage('employees')"><span class="ni">👥</span> Employees</div>
+        <div class="nav-item" id="nav-attendance" onclick="switchPage('attendance')"><span class="ni">📅</span> Attendance</div>
+        <div class="nav-item" id="nav-leave" onclick="switchPage('leave')"><span class="ni">🌴</span> Leave Mgmt <span class="nav-badge" id="leave-badge">3</span></div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">Operations</div>
+        <div class="nav-item" id="nav-payroll" onclick="switchPage('payroll')"><span class="ni">💰</span> Payroll</div>
+        <div class="nav-item" id="nav-performance" onclick="switchPage('performance')"><span class="ni">📈</span> Performance</div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">Intelligence</div>
+        <div class="nav-item" id="nav-ai" onclick="switchPage('ai')"><span class="ni">✦</span> AI Insights</div>
+        <div class="nav-item" id="nav-notifications" onclick="switchPage('notifications')"><span class="ni">🔔</span> Notifications</div>
+      </div>
+      <div class="nav-section" style="margin-top:16px;">
+        <div class="nav-item" id="nav-settings" onclick="switchPage('settings')"><span class="ni">⚙</span> Settings</div>
+      </div>
+    </div>
+
+    <div class="main">
+
+      <!-- DASHBOARD -->
+      <div class="page active" id="page-dashboard">
+        <div class="page-title">Workforce Dashboard</div>
+        <div class="page-sub">Real-time overview — April 2026</div>
+        <div class="metrics-row">
+          <div class="metric-card"><div class="metric-label">Total Employees</div><div class="metric-val" id="dash-total">2,847</div><div class="metric-change up">↑ 3.2% this month</div></div>
+          <div class="metric-card"><div class="metric-label">Present Today</div><div class="metric-val">2,401</div><div class="metric-change up">84.3% attendance</div></div>
+          <div class="metric-card"><div class="metric-label">Payroll (Apr)</div><div class="metric-val">₹4.2 Cr</div><div class="metric-change dn">↑ 1.8% vs last month</div></div>
+          <div class="metric-card"><div class="metric-label">Attrition Risk</div><div class="metric-val">12</div><div class="metric-change dn">High-risk employees</div></div>
+        </div>
+        <div class="row2" style="margin-bottom:18px;">
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-title">Department Headcount <span class="card-title-sm">Active employees</span></div>
+            <div class="bar-row"><span class="bar-label">Engineering</span><div class="bar-track"><div class="bar-fill" style="width:78%;background:#178CF2;"></div></div><span class="bar-val">782</span></div>
+            <div class="bar-row"><span class="bar-label">Sales</span><div class="bar-track"><div class="bar-fill" style="width:54%;background:#3B6D11;"></div></div><span class="bar-val">546</span></div>
+            <div class="bar-row"><span class="bar-label">Operations</span><div class="bar-track"><div class="bar-fill" style="width:45%;background:#854F0B;"></div></div><span class="bar-val">454</span></div>
+            <div class="bar-row"><span class="bar-label">HR & Admin</span><div class="bar-track"><div class="bar-fill" style="width:22%;background:#534AB7;"></div></div><span class="bar-val">224</span></div>
+            <div class="bar-row"><span class="bar-label">Finance</span><div class="bar-track"><div class="bar-fill" style="width:18%;background:#993C1D;"></div></div><span class="bar-val">183</span></div>
+            <div class="bar-row"><span class="bar-label">Marketing</span><div class="bar-track"><div class="bar-fill" style="width:16%;background:#0F6E56;"></div></div><span class="bar-val">158</span></div>
+          </div>
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-title">Recent Activity</div>
+            <div class="tl-item"><div class="tl-dot" style="background:#178CF2;"></div><div class="tl-line"></div><div><div class="tl-title">Priya Menon onboarded</div><div class="tl-desc">Joined Engineering team</div><div class="tl-date">Today, 9:14 AM</div></div></div>
+            <div class="tl-item"><div class="tl-dot" style="background:#EF9F27;"></div><div class="tl-line"></div><div><div class="tl-title">3 leave requests pending</div><div class="tl-desc">Awaiting manager approval</div><div class="tl-date">Today, 8:50 AM</div></div></div>
+            <div class="tl-item"><div class="tl-dot" style="background:#3B6D11;"></div><div class="tl-line"></div><div><div class="tl-title">April payroll processed</div><div class="tl-desc">₹4.2Cr disbursed to 2,847</div><div class="tl-date">Apr 28, 11:00 PM</div></div></div>
+            <div class="tl-item"><div class="tl-dot" style="background:#A32D2D;"></div><div><div class="tl-title">AI attrition alert</div><div class="tl-desc">12 employees flagged high-risk</div><div class="tl-date">Apr 27, 3:30 PM</div></div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Quick Actions</div>
+          <div class="quick-actions">
+            <button class="btn btn-primary" onclick="openModal('modal-add-emp')">+ Add Employee</button>
+            <button class="btn" onclick="switchPage('leave')">Review Leave Requests</button>
+            <button class="btn" onclick="switchPage('payroll')">Run Payroll</button>
+            <button class="btn" onclick="switchPage('ai')">View AI Insights</button>
+            <button class="btn" onclick="switchPage('performance')">Performance Reviews</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- EMPLOYEES -->
+      <div class="page" id="page-employees">
+        <div class="page-title">Employee Management</div>
+        <div class="page-sub">Full employee lifecycle — onboarding to offboarding</div>
+        <div class="section-actions">
+          <button class="btn btn-primary" onclick="openModal('modal-add-emp')">+ Add Employee</button>
+          <input type="text" placeholder="🔍  Search by name..." style="width:220px;" oninput="filterEmployees(this.value)">
+          <div class="chip active" onclick="filterStatus('all',this)">All</div>
+          <div class="chip" onclick="filterStatus('Active',this)">Active</div>
+          <div class="chip" onclick="filterStatus('On Leave',this)">On Leave</div>
+          <div class="chip" onclick="filterStatus('Offboarding',this)">Offboarding</div>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Employee</th><th>Department</th><th>Role</th><th>Join Date</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="emp-tbody">
+                <tr data-status="Active" data-name="Priya Menon">
+                  <td><div style="display:flex;align-items:center;gap:10px;"><div class="emp-av" style="background:#B5D4F4;color:#0C447C;">PM</div><div><div style="font-weight:600;">Priya Menon</div><div style="font-size:11px;color:#aaa;">EMP-2847</div></div></div></td>
+                  <td>Engineering</td><td>Sr. Developer</td><td>Apr 29, 2026</td>
+                  <td><span class="status st-active">Active</span></td><td><button class="btn btn-sm">View</button></td>
+                </tr>
+                <tr data-status="On Leave" data-name="Rahul Krishnan">
+                  <td><div style="display:flex;align-items:center;gap:10px;"><div class="emp-av" style="background:#C0DD97;color:#27500A;">RK</div><div><div style="font-weight:600;">Rahul Krishnan</div><div style="font-size:11px;color:#aaa;">EMP-2201</div></div></div></td>
+                  <td>Sales</td><td>Sales Manager</td><td>Jan 15, 2023</td>
+                  <td><span class="status st-leave">On Leave</span></td><td><button class="btn btn-sm">View</button></td>
+                </tr>
+                <tr data-status="Active" data-name="Ananya Sharma">
+                  <td><div style="display:flex;align-items:center;gap:10px;"><div class="emp-av" style="background:#F5C4B3;color:#712B13;">AS</div><div><div style="font-weight:600;">Ananya Sharma</div><div style="font-size:11px;color:#aaa;">EMP-1884</div></div></div></td>
+                  <td>Finance</td><td>Finance Lead</td><td>Mar 3, 2022</td>
+                  <td><span class="status st-active">Active</span></td><td><button class="btn btn-sm">View</button></td>
+                </tr>
+                <tr data-status="Offboarding" data-name="Vijay Rao">
+                  <td><div style="display:flex;align-items:center;gap:10px;"><div class="emp-av" style="background:#CECBF6;color:#3C3489;">VR</div><div><div style="font-weight:600;">Vijay Rao</div><div style="font-size:11px;color:#aaa;">EMP-1102</div></div></div></td>
+                  <td>Operations</td><td>Ops Director</td><td>Jul 10, 2020</td>
+                  <td><span class="status st-offboard">Offboarding</span></td><td><button class="btn btn-sm">View</button></td>
+                </tr>
+                <tr data-status="Active" data-name="Meera Nair">
+                  <td><div style="display:flex;align-items:center;gap:10px;"><div class="emp-av" style="background:#9FE1CB;color:#085041;">MN</div><div><div style="font-weight:600;">Meera Nair</div><div style="font-size:11px;color:#aaa;">EMP-2450</div></div></div></td>
+                  <td>HR & Admin</td><td>HR Business Partner</td><td>Sep 1, 2024</td>
+                  <td><span class="status st-active">Active</span></td><td><button class="btn btn-sm">View</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ATTENDANCE -->
+      <div class="page" id="page-attendance">
+        <div class="page-title">Attendance & Leave</div>
+        <div class="page-sub">Biometric-linked tracking — April 2026</div>
+        <div class="metrics-row">
+          <div class="metric-card"><div class="metric-label">Present Today</div><div class="metric-val">2,401</div><div class="metric-change up">84.3%</div></div>
+          <div class="metric-card"><div class="metric-label">On Leave</div><div class="metric-val">312</div><div class="metric-change neutral">10.9%</div></div>
+          <div class="metric-card"><div class="metric-label">WFH</div><div class="metric-val">98</div><div class="metric-change neutral">3.4%</div></div>
+          <div class="metric-card"><div class="metric-label">Absent (unplanned)</div><div class="metric-val">36</div><div class="metric-change dn">1.3%</div></div>
+        </div>
+        <div class="row2">
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-title">Monthly Attendance Calendar <span class="card-title-sm">April 2026</span></div>
+            <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:8px;text-align:center;">
+              <div style="font-size:11px;color:#aaa;font-weight:600;">S</div><div style="font-size:11px;color:#aaa;font-weight:600;">M</div>
+              <div style="font-size:11px;color:#aaa;font-weight:600;">T</div><div style="font-size:11px;color:#aaa;font-weight:600;">W</div>
+              <div style="font-size:11px;color:#aaa;font-weight:600;">T</div><div style="font-size:11px;color:#aaa;font-weight:600;">F</div>
+              <div style="font-size:11px;color:#aaa;font-weight:600;">S</div>
+            </div>
+            <div id="cal" style="display:grid;grid-template-columns:repeat(7,1fr);gap:5px;"></div>
+            <div style="display:flex;gap:14px;margin-top:14px;flex-wrap:wrap;">
+              <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:#666;"><div style="width:12px;height:12px;border-radius:3px;background:#C0DD97;"></div>Present</div>
+              <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:#666;"><div style="width:12px;height:12px;border-radius:3px;background:#F09595;"></div>Absent</div>
+              <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:#666;"><div style="width:12px;height:12px;border-radius:3px;background:#FAC775;"></div>Leave</div>
+              <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:#666;"><div style="width:12px;height:12px;border-radius:3px;background:#f0f0f0;"></div>Weekend</div>
+            </div>
+          </div>
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-title">Leave Balance</div>
+            <div style="font-size:13px;font-weight:600;color:#111;margin-bottom:14px;">Priya Menon · EMP-2847</div>
+            <div class="bar-row"><span class="bar-label" style="width:100px;">Annual (EL)</span><div class="bar-track"><div class="bar-fill" style="width:60%;background:#178CF2;"></div></div><span class="bar-val">12/20</span></div>
+            <div class="bar-row"><span class="bar-label" style="width:100px;">Sick (SL)</span><div class="bar-track"><div class="bar-fill" style="width:70%;background:#3B6D11;"></div></div><span class="bar-val">7/10</span></div>
+            <div class="bar-row"><span class="bar-label" style="width:100px;">Casual (CL)</span><div class="bar-track"><div class="bar-fill" style="width:50%;background:#854F0B;"></div></div><span class="bar-val">5/10</span></div>
+            <div class="bar-row"><span class="bar-label" style="width:100px;">Comp Off</span><div class="bar-track"><div class="bar-fill" style="width:40%;background:#534AB7;"></div></div><span class="bar-val">4/10</span></div>
+            <div style="margin-top:18px;"><button class="btn btn-primary" onclick="openModal('modal-apply-leave')">🌴 Apply for Leave</button></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LEAVE MGMT -->
+      <div class="page" id="page-leave">
+        <div class="page-title">Leave Management</div>
+        <div class="page-sub">Pending approvals and leave requests</div>
+        <div style="display:flex;justify-content:flex-end;margin-bottom:16px;">
+          <button class="btn btn-primary" onclick="openModal('modal-apply-leave')">+ Apply for Leave</button>
+        </div>
+        <div class="card">
+          <div class="card-title">Pending Approvals <span class="badge-pill" id="leave-pending-label">3 pending</span></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Employee</th><th>Leave Type</th><th>From</th><th>To</th><th>Days</th><th>Reason</th><th>Action</th></tr></thead>
+              <tbody id="leave-tbody">
+                <tr id="leave-row-1">
+                  <td><div style="font-weight:600;">Rahul Krishnan</div><div style="font-size:11px;color:#aaa;">Sales</div></td>
+                  <td>Annual Leave</td><td>May 2</td><td>May 6</td><td>5</td><td>Family vacation</td>
+                  <td><div style="display:flex;gap:6px;">
+                    <button class="btn btn-sm btn-approve" onclick="handleLeave('leave-row-1','approve','Rahul Krishnan')">✓ Approve</button>
+                    <button class="btn btn-sm btn-reject"  onclick="handleLeave('leave-row-1','reject','Rahul Krishnan')">✗ Reject</button>
+                  </div></td>
+                </tr>
+                <tr id="leave-row-2">
+                  <td><div style="font-weight:600;">Kiran Patel</div><div style="font-size:11px;color:#aaa;">Engineering</div></td>
+                  <td>Sick Leave</td><td>Apr 30</td><td>Apr 30</td><td>1</td><td>Medical</td>
+                  <td><div style="display:flex;gap:6px;">
+                    <button class="btn btn-sm btn-approve" onclick="handleLeave('leave-row-2','approve','Kiran Patel')">✓ Approve</button>
+                    <button class="btn btn-sm btn-reject"  onclick="handleLeave('leave-row-2','reject','Kiran Patel')">✗ Reject</button>
+                  </div></td>
+                </tr>
+                <tr id="leave-row-3">
+                  <td><div style="font-weight:600;">Sneha Iyer</div><div style="font-size:11px;color:#aaa;">Marketing</div></td>
+                  <td>Casual Leave</td><td>May 5</td><td>May 5</td><td>1</td><td>Personal work</td>
+                  <td><div style="display:flex;gap:6px;">
+                    <button class="btn btn-sm btn-approve" onclick="handleLeave('leave-row-3','approve','Sneha Iyer')">✓ Approve</button>
+                    <button class="btn btn-sm btn-reject"  onclick="handleLeave('leave-row-3','reject','Sneha Iyer')">✗ Reject</button>
+                  </div></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div id="leave-empty" style="display:none;text-align:center;padding:32px;color:#aaa;font-size:14px;">✅ All leave requests have been processed!</div>
+        </div>
+      </div>
+
+      <!-- PAYROLL -->
+      <div class="page" id="page-payroll">
+        <div class="page-title">Payroll Processing</div>
+        <div class="page-sub">Automated salary calculation & payslip generation</div>
+        <div class="row2" style="margin-bottom:18px;">
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-title">April 2026 Payroll Summary</div>
+            <div class="payroll-summary">
+              <div class="pay-item"><div class="pay-item-label">Gross Salary</div><div class="pay-item-val">₹5.14 Cr</div></div>
+              <div class="pay-item"><div class="pay-item-label">Tax Deducted (TDS)</div><div class="pay-item-val">₹61.2 L</div></div>
+              <div class="pay-item"><div class="pay-item-label">PF Deduction</div><div class="pay-item-val">₹34.2 L</div></div>
+              <div class="pay-item"><div class="pay-item-label" style="color:#3B6D11;">Net Disbursed</div><div class="pay-item-val" style="color:#3B6D11;">₹4.18 Cr</div></div>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button class="btn btn-primary" onclick="showToast('May payroll run initiated!','info')">Run May Payroll</button>
+              <button class="btn" onclick="showToast('Exporting to Excel...','info')">Export Excel</button>
+              <button class="btn" onclick="showToast('Generating bulk payslips...','info')">Bulk Payslips</button>
+            </div>
+          </div>
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-title">Payroll Status</div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#EAF3DE;border-radius:8px;"><span style="font-size:13px;color:#3B6D11;font-weight:600;">✓ April payroll processed</span><span style="font-size:11px;color:#777;">Apr 28</span></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#FAEEDA;border-radius:8px;"><span style="font-size:13px;color:#854F0B;font-weight:600;">⏳ May payroll due</span><span style="font-size:11px;color:#777;">May 28</span></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#fafafa;border-radius:8px;border:1px solid #eee;"><span style="font-size:13px;color:#555;">TDS filing deadline</span><span style="font-size:11px;color:#777;">May 7</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Employee Payslips — April 2026</div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Employee</th><th>Department</th><th>Basic</th><th>HRA</th><th>TDS</th><th>PF</th><th>Net Pay</th><th>Payslip</th></tr></thead>
+              <tbody>
+                <tr><td>Priya Menon</td><td>Engineering</td><td>₹80,000</td><td>₹32,000</td><td>₹9,200</td><td>₹9,600</td><td style="font-weight:700;">₹1,02,400</td><td><button class="btn btn-sm" onclick="showToast('Downloading payslip...','info')">PDF</button></td></tr>
+                <tr><td>Ananya Sharma</td><td>Finance</td><td>₹70,000</td><td>₹28,000</td><td>₹7,600</td><td>₹8,400</td><td style="font-weight:700;">₹90,400</td><td><button class="btn btn-sm" onclick="showToast('Downloading payslip...','info')">PDF</button></td></tr>
+                <tr><td>Meera Nair</td><td>HR & Admin</td><td>₹55,000</td><td>₹22,000</td><td>₹5,200</td><td>₹6,600</td><td style="font-weight:700;">₹69,600</td><td><button class="btn btn-sm" onclick="showToast('Downloading payslip...','info')">PDF</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- PERFORMANCE -->
+      <div class="page" id="page-performance">
+        <div class="page-title">Performance Management</div>
+        <div class="page-sub">Goals, reviews & 360° feedback — Q1 2026</div>
+        <div class="metrics-row">
+          <div class="metric-card"><div class="metric-label">Reviews Completed</div><div class="metric-val">1,842</div><div class="metric-change up">64.7% done</div></div>
+          <div class="metric-card"><div class="metric-label">Avg Rating</div><div class="metric-val">3.8 / 5</div><div class="metric-change up">↑ 0.2 vs Q3</div></div>
+          <div class="metric-card"><div class="metric-label">Goals Achieved</div><div class="metric-val">73%</div><div class="metric-change up">↑ 5% this cycle</div></div>
+          <div class="metric-card"><div class="metric-label">Promotions Flagged</div><div class="metric-val">34</div><div class="metric-change neutral">Pending approval</div></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Performance Scorecards — Q1 2026</div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Employee</th><th>Department</th><th>Goals Met</th><th>360° Score</th><th>Manager Rating</th><th>Overall</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td style="font-weight:600;">Priya Menon</td><td>Engineering</td><td>5/6</td><td>4.4</td><td><span class="star">★★★★</span><span class="star-empty">★</span></td><td><strong>4.2</strong></td><td><span class="status st-active">Exceeds</span></td></tr>
+                <tr><td style="font-weight:600;">Ananya Sharma</td><td>Finance</td><td>4/5</td><td>4.1</td><td><span class="star">★★★★</span><span class="star-empty">★</span></td><td><strong>3.9</strong></td><td><span class="status st-active">Meets</span></td></tr>
+                <tr><td style="font-weight:600;">Vijay Rao</td><td>Operations</td><td>3/6</td><td>2.9</td><td><span class="star">★★★</span><span class="star-empty">★★</span></td><td><strong>2.8</strong></td><td><span class="status st-offboard">Needs Dev.</span></td></tr>
+                <tr><td style="font-weight:600;">Meera Nair</td><td>HR & Admin</td><td>5/5</td><td>4.7</td><td><span class="star">★★★★★</span></td><td><strong>4.8</strong></td><td><span class="status st-info">Star ★</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI INSIGHTS -->
+      <div class="page" id="page-ai">
+        <div class="page-title">AI Workforce Insights</div>
+        <div class="page-sub">Powered by Spring AI + OpenAI · Updated 2 hours ago</div>
+        <div class="row2" style="margin-bottom:18px;">
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-title">Attrition Risk Predictions</div>
+            <div class="ai-insight ai-critical"><div class="ai-label">High Risk — 12 employees</div><div class="ai-text">Engineering team shows elevated risk. 4 employees with 2+ missed reviews & declining engagement. Recommend 1:1 interventions within 2 weeks.</div></div>
+            <div class="ai-insight ai-warning"><div class="ai-label">Medium Risk — 28 employees</div><div class="ai-text">Sales team salary benchmarks are 8% below market median. 18 employees updated LinkedIn recently. Consider compensation review.</div></div>
+            <div class="ai-insight ai-ok"><div class="ai-label">Low Risk — Finance & HR</div><div class="ai-text">These teams show strong engagement scores (>4.2) and high goal completion. Retention outlook stable for next 6 months.</div></div>
+          </div>
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-title">Skill Gap Analysis</div>
+            <div class="bar-row"><span class="bar-label" style="width:100px;">Cloud (AWS)</span><div class="bar-track"><div class="bar-fill" style="width:38%;background:#E24B4A;"></div></div><span class="bar-val" style="color:#A32D2D;">38%</span></div>
+            <div class="bar-row"><span class="bar-label" style="width:100px;">React / TS</span><div class="bar-track"><div class="bar-fill" style="width:62%;background:#178CF2;"></div></div><span class="bar-val">62%</span></div>
+            <div class="bar-row"><span class="bar-label" style="width:100px;">Kubernetes</span><div class="bar-track"><div class="bar-fill" style="width:29%;background:#E24B4A;"></div></div><span class="bar-val" style="color:#A32D2D;">29%</span></div>
+            <div class="bar-row"><span class="bar-label" style="width:100px;">Data / SQL</span><div class="bar-track"><div class="bar-fill" style="width:71%;background:#3B6D11;"></div></div><span class="bar-val" style="color:#3B6D11;">71%</span></div>
+            <div class="bar-row"><span class="bar-label" style="width:100px;">Java 21</span><div class="bar-track"><div class="bar-fill" style="width:55%;background:#534AB7;"></div></div><span class="bar-val">55%</span></div>
+            <div style="margin-top:12px;font-size:12px;color:#999;">Skill coverage across 2,847 employees. Red = critical gap.</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Engagement Scores by Department</div>
+          <div class="kpi-grid">
+            <div class="kpi-item"><div class="kpi-num" style="color:#178CF2;">4.1</div><div class="kpi-lbl">Overall</div></div>
+            <div class="kpi-item"><div class="kpi-num" style="color:#3B6D11;">4.5</div><div class="kpi-lbl">Engineering</div></div>
+            <div class="kpi-item"><div class="kpi-num" style="color:#854F0B;">3.6</div><div class="kpi-lbl">Sales</div></div>
+            <div class="kpi-item"><div class="kpi-num" style="color:#534AB7;">4.3</div><div class="kpi-lbl">HR & Admin</div></div>
+            <div class="kpi-item"><div class="kpi-num" style="color:#178CF2;">4.0</div><div class="kpi-lbl">Finance</div></div>
+            <div class="kpi-item"><div class="kpi-num" style="color:#A32D2D;">3.2</div><div class="kpi-lbl">Operations</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- NOTIFICATIONS -->
+      <div class="page" id="page-notifications">
+        <div class="page-title">Notifications</div>
+        <div class="page-sub">System alerts, approvals & announcements</div>
+        <div class="card" id="notif-list">
+          <div class="notif-item"><div class="notif-dot" style="background:#178CF2;"></div><div><div class="notif-text"><strong>Leave request</strong> from Rahul Krishnan awaiting your approval (May 2–6)</div><div class="notif-time">30 minutes ago</div></div></div>
+          <div class="notif-item"><div class="notif-dot" style="background:#EF9F27;"></div><div><div class="notif-text"><strong>AI Alert:</strong> 12 high-risk attrition employees flagged in Engineering</div><div class="notif-time">2 hours ago</div></div></div>
+          <div class="notif-item"><div class="notif-dot" style="background:#639922;"></div><div><div class="notif-text"><strong>Payroll processed</strong> — April 2026 disbursed to 2,847 employees (₹4.18 Cr)</div><div class="notif-time">Yesterday, 11:00 PM</div></div></div>
+          <div class="notif-item"><div class="notif-dot" style="background:#178CF2;"></div><div><div class="notif-text"><strong>New hire onboarded:</strong> Priya Menon joined Engineering (EMP-2847)</div><div class="notif-time">Yesterday, 9:14 AM</div></div></div>
+        </div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div class="page" id="page-settings">
+        <div class="page-title">System Settings</div>
+        <div class="page-sub">Platform configuration & security</div>
+        <div class="row2">
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-title">Company Profile</div>
+            <div class="form-group"><label class="lbl">Company Name</label><input type="text" value="NexusHR Enterprise"></div>
+            <div class="form-group"><label class="lbl">Fiscal Year Start</label><input type="text" value="April 1"></div>
+            <div class="form-group"><label class="lbl">Currency</label><select><option>INR (₹)</option><option>USD ($)</option><option>EUR (€)</option></select></div>
+            <div class="form-group"><label class="lbl">Time Zone</label><input type="text" value="Asia/Kolkata (IST)"></div>
+            <button class="btn btn-primary" onclick="showToast('Settings saved successfully!','success')">Save Changes</button>
+          </div>
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-title">Security Settings</div>
+            <div class="settings-row"><span style="font-size:13px;">JWT Refresh Tokens</span><span class="status st-active">Enabled</span></div>
+            <div class="settings-row"><span style="font-size:13px;">OWASP Top 10 Mitigation</span><span class="status st-active">Active</span></div>
+            <div class="settings-row"><span style="font-size:13px;">Data Encryption at Rest</span><span class="status st-active">AES-256</span></div>
+            <div class="settings-row"><span style="font-size:13px;">Role-Based Access Control</span><span class="status st-active">Enabled</span></div>
+            <div class="settings-row"><span style="font-size:13px;">Audit Logging</span><span class="status st-active">Full</span></div>
+            <div class="settings-row"><span style="font-size:13px;">Two-Factor Auth (2FA)</span><span class="status st-leave">Optional</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  let empCount = 2847;
+  let empIdCounter = 2848;
+  let pendingLeaveCount = 3;
+  let pendingAction = null;
+
+  /* Navigation */
+  function switchPage(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    const pg = document.getElementById('page-' + id);
+    const nv = document.getElementById('nav-' + id);
+    if (pg) pg.classList.add('active');
+    if (nv) nv.classList.add('active');
+  }
+
+  /* Modals */
+  function openModal(id) { document.getElementById(id).classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+  document.querySelectorAll('.modal-overlay').forEach(o => {
+    o.addEventListener('click', function(e) { if (e.target === this) this.classList.remove('open'); });
+  });
+
+  /* Toast */
+  function showToast(msg, type) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast ' + (type || 'success') + ' show';
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  /* Avatar color palette */
+  const avColors = [
+    ['#B5D4F4','#0C447C'],['#C0DD97','#27500A'],['#F5C4B3','#712B13'],
+    ['#CECBF6','#3C3489'],['#9FE1CB','#085041'],['#FAC775','#633806'],
+    ['#F4C0D1','#72243E'],['#D3D1C7','#444441']
+  ];
+  let avIdx = 0;
+
+  /* Add Employee */
+  function submitAddEmployee() {
+    const fn   = document.getElementById('emp-firstname').value.trim();
+    const ln   = document.getElementById('emp-lastname').value.trim();
+    const dept = document.getElementById('emp-dept').value;
+    const role = document.getElementById('emp-role').value.trim();
+    const join = document.getElementById('emp-joindate').value;
+    const stat = document.getElementById('emp-status').value;
+    if (!fn)   { showToast('Enter first name.','error'); return; }
+    if (!ln)   { showToast('Enter last name.','error'); return; }
+    if (!dept) { showToast('Select a department.','error'); return; }
+    if (!role) { showToast('Enter role/designation.','error'); return; }
+    if (!join) { showToast('Select a join date.','error'); return; }
+
+    const name    = fn + ' ' + ln;
+    const initials = fn[0].toUpperCase() + ln[0].toUpperCase();
+    const empId   = 'EMP-' + empIdCounter++;
+    const [bg, fg] = avColors[avIdx++ % avColors.length];
+    const stClass  = stat === 'Active' ? 'st-active' : stat === 'On Leave' ? 'st-leave' : 'st-offboard';
+    const joinFmt  = new Date(join).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+
+    const tr = document.createElement('tr');
+    tr.setAttribute('data-status', stat);
+    tr.setAttribute('data-name', name);
+    tr.innerHTML = `
+      <td><div style="display:flex;align-items:center;gap:10px;">
+        <div class="emp-av" style="background:${bg};color:${fg};">${initials}</div>
+        <div><div style="font-weight:600;">${name}</div><div style="font-size:11px;color:#aaa;">${empId}</div></div>
+      </div></td>
+      <td>${dept}</td><td>${role}</td><td>${joinFmt}</td>
+      <td><span class="status ${stClass}">${stat}</span></td>
+      <td><button class="btn btn-sm">View</button></td>`;
+    document.getElementById('emp-tbody').appendChild(tr);
+
+    empCount++;
+    document.getElementById('dash-total').textContent = empCount.toLocaleString('en-IN');
+    addNotification(`<strong>New employee added:</strong> ${name} joined ${dept} (${empId})`);
+    closeModal('modal-add-emp');
+    showToast('✓ ' + name + ' added successfully!', 'success');
+
+    // Reset form
+    ['emp-firstname','emp-lastname','emp-email','emp-phone','emp-role','emp-salary'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('emp-dept').value = '';
+    document.getElementById('emp-status').value = 'Active';
+    document.getElementById('emp-joindate').value = new Date().toISOString().split('T')[0];
+  }
+
+  /* Leave approve/reject */
+  function handleLeave(rowId, action, name) {
+    pendingAction = { rowId, action, name };
+    document.getElementById('confirm-title').textContent = action === 'approve' ? '✓ Approve Leave' : '✗ Reject Leave';
+    document.getElementById('confirm-msg').innerHTML = action === 'approve'
+      ? `Approve leave request from <strong>${name}</strong>? They will be notified by email.`
+      : `Reject leave request from <strong>${name}</strong>? They will be notified of the rejection.`;
+    const btn = document.getElementById('confirm-ok-btn');
+    btn.textContent = action === 'approve' ? 'Yes, Approve' : 'Yes, Reject';
+    btn.className = 'btn ' + (action === 'approve' ? 'btn-approve' : 'btn-reject');
+    openModal('modal-confirm');
+  }
+
+  function confirmAction() {
+    if (!pendingAction) return;
+    const { rowId, action, name } = pendingAction;
+    const row = document.getElementById(rowId);
+    if (row) row.remove();
+    pendingLeaveCount = Math.max(0, pendingLeaveCount - 1);
+    document.getElementById('leave-badge').textContent = pendingLeaveCount;
+    document.getElementById('leave-pending-label').textContent = pendingLeaveCount + ' pending';
+    if (pendingLeaveCount === 0) document.getElementById('leave-empty').style.display = 'block';
+    addNotification(`<strong>Leave ${action === 'approve' ? 'approved' : 'rejected'}:</strong> ${name}'s request was ${action === 'approve' ? 'approved ✓' : 'rejected ✗'}.`);
+    closeModal('modal-confirm');
+    showToast(action === 'approve' ? '✓ Leave approved for ' + name : '✗ Leave rejected for ' + name, action === 'approve' ? 'success' : 'warning');
+    pendingAction = null;
+  }
+
+  /* Apply for leave */
+  function calcDays() {
+    const f = document.getElementById('leave-from').value;
+    const t = document.getElementById('leave-to').value;
+    if (f && t) {
+      const diff = Math.max(1, Math.round((new Date(t) - new Date(f)) / 86400000) + 1);
+      document.getElementById('leave-days').value = diff + ' day' + (diff > 1 ? 's' : '');
+    }
+  }
+
+  function submitLeaveRequest() {
+    const name   = document.getElementById('leave-empname').value.trim();
+    const type   = document.getElementById('leave-type').value;
+    const from   = document.getElementById('leave-from').value;
+    const to     = document.getElementById('leave-to').value;
+    const reason = document.getElementById('leave-reason').value.trim();
+    const dept   = document.getElementById('leave-dept').value || 'General';
+    if (!name)   { showToast('Enter employee name.','error'); return; }
+    if (!type)   { showToast('Select leave type.','error'); return; }
+    if (!from)   { showToast('Select from date.','error'); return; }
+    if (!to)     { showToast('Select to date.','error'); return; }
+    if (!reason) { showToast('Enter a reason.','error'); return; }
+
+    const days    = document.getElementById('leave-days').value || '1 day';
+    const fromFmt = new Date(from).toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+    const toFmt   = new Date(to).toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+    const rowId   = 'leave-row-' + Date.now();
+
+    pendingLeaveCount++;
+    document.getElementById('leave-badge').textContent = pendingLeaveCount;
+    document.getElementById('leave-pending-label').textContent = pendingLeaveCount + ' pending';
+    document.getElementById('leave-empty').style.display = 'none';
+
+    const tr = document.createElement('tr');
+    tr.id = rowId;
+    tr.innerHTML = `
+      <td><div style="font-weight:600;">${name}</div><div style="font-size:11px;color:#aaa;">${dept}</div></td>
+      <td>${type}</td><td>${fromFmt}</td><td>${toFmt}</td><td>${days}</td><td>${reason}</td>
+      <td><div style="display:flex;gap:6px;">
+        <button class="btn btn-sm btn-approve" onclick="handleLeave('${rowId}','approve','${name}')">✓ Approve</button>
+        <button class="btn btn-sm btn-reject"  onclick="handleLeave('${rowId}','reject','${name}')">✗ Reject</button>
+      </div></td>`;
+    document.getElementById('leave-tbody').appendChild(tr);
+
+    addNotification(`<strong>Leave applied:</strong> ${name} requested ${type} (${fromFmt} – ${toFmt}).`);
+    closeModal('modal-apply-leave');
+    showToast('✓ Leave request submitted for ' + name, 'success');
+
+    // Reset
+    ['leave-empname','leave-from','leave-to','leave-reason','leave-contact','leave-days'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('leave-type').value = '';
+    document.getElementById('leave-dept').value = '';
+  }
+
+  /* Notifications */
+  function addNotification(html) {
+    const list = document.getElementById('notif-list');
+    const div = document.createElement('div');
+    div.className = 'notif-item';
+    div.innerHTML = `<div class="notif-dot" style="background:#178CF2;"></div>
+      <div><div class="notif-text">${html}</div><div class="notif-time">Just now</div></div>`;
+    list.insertBefore(div, list.firstChild);
+    const b = document.getElementById('notif-badge');
+    b.textContent = parseInt(b.textContent) + 1;
+  }
+
+  /* Employee filter */
+  function filterEmployees(q) {
+    document.querySelectorAll('#emp-tbody tr').forEach(r => {
+      r.style.display = (r.getAttribute('data-name') || '').toLowerCase().includes(q.toLowerCase()) ? '' : 'none';
+    });
+  }
+  function filterStatus(s, el) {
+    document.querySelectorAll('.section-actions .chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    document.querySelectorAll('#emp-tbody tr').forEach(r => {
+      r.style.display = (s === 'all' || r.getAttribute('data-status') === s) ? '' : 'none';
+    });
+  }
+
+  /* Attendance Calendar */
+  const types = ['weekend','present','present','present','leave','present','weekend','weekend','present','present','absent','present','present','weekend','weekend','present','present','present','leave','present','present','weekend','weekend','present','present','present','present','present','leave','weekend'];
+  const cal = document.getElementById('cal');
+  for (let i = 0; i < 2; i++) { const b = document.createElement('div'); b.className = 'att-cell att-weekend'; cal.appendChild(b); }
+  types.forEach((t, i) => { const d = document.createElement('div'); d.className = 'att-cell att-' + t; d.title = 'Apr ' + (i+1) + ' — ' + t; cal.appendChild(d); });
+
+  /* Default dates */
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('emp-joindate').value = today;
+  document.getElementById('leave-from').value = today;
+  document.getElementById('leave-to').value = today;
+  document.getElementById('leave-days').value = '1 day';
+</script>
+</body>
+</html>
